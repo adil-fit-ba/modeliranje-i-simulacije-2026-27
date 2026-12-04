@@ -30,8 +30,8 @@ vertical-align: middle;
 <h1 id="ugovor-za-timove-društvo-s-više-naroda-na-primjeru-bih-prijedlog-v04-30102026">Ugovor
 za timove: društvo s više naroda, na primjeru BiH (prijedlog v0.4,
 30.10.2026.)</h1>
-<p>Verzija v0.4 je prijedlog ugovora za dogovor timova. Verzije ugovora
-i kostura broje se odvojeno.</p>
+<p>Verzija v0.4 prijedlog je ugovora namijenjen dogovoru među timovima.
+Ugovor i kostur imaju odvojenu numeraciju verzija.</p>
 <p><strong>Glavne odrednice verzije v0.4:</strong></p>
 <ul>
 <li>agenti su <strong>osobe</strong>; porodicu drži agent
@@ -49,22 +49,22 @@ rezultati ostanu čitljivi.</li>
 modeli različitih timova mogu porediti i, ako se timovi odluče, spojiti.
 Sve ostalo je slobodno. Svaki tim bira varijantu teme, dodaje mehanizme
 koji je pokreću i pravi cjelovit model.</p>
-<p><strong>Pitanja istraživanja:</strong> nema jednog obaveznog pitanja.
-Svaki tim bira varijantu teme koja mu je zanimljiva i predlaže šta želi
-analizirati. Jedna od varijanti: ljudi idu za većom platom bez obzira na
-nacionalni stav; koliko jača mora biti zarada od identiteta da mjesta
-ostanu ili postanu mješovita? Za nju je u kosturu eksperiment
-<code>zarada-i-identitet</code> (odjeljak 11), a služi i za provjeru
-kostura.</p>
-<p><strong>Kod:</strong> Kostur v0.3 izrađen je prema ovom ugovoru. Ako
-se ugovor i kod razlikuju, mjerodavan je kod. Poznate razlike navedene
-su u README.md kostura. Svaku novu razliku treba prijaviti nastavnom
-osoblju.</p>
+<p><strong>Pitanja istraživanja</strong> (odluka od 31.10.2026.): nema
+jednog obaveznog pitanja. Svaki tim bira varijantu teme koja mu je
+zanimljiva i predlaže šta želi analizirati. Jedna od varijanti: ljudi
+idu za većom platom bez obzira na nacionalni stav; koliko jača mora biti
+zarada od identiteta da mjesta ostanu ili postanu mješovita? Za nju je u
+kosturu eksperiment <code>zarada-i-identitet</code> (odjeljak 11), a
+služi i za provjeru kostura.</p>
+<p><strong>Kod:</strong> Kostur v0.4 izrađen je prema ovom ugovoru. Ako
+se ugovor i kod razlikuju, mjerodavan je kod. Datoteka README.md kostura
+navodi poznate razlike i ograničenja. Svaku novu razliku treba prijaviti
+nastavnom osoblju.</p>
 <p><strong>Izmjene jezgra:</strong> Tim smije mijenjati jezgro u svojoj
-kopiji. U radu navodi svaku izmjenu i obrazlaže je. U tom slučaju tim
-samostalno usklađuje prelazak na novu verziju kostura. Rezultati s
-izmijenjenim jezgrom nisu neposredno uporedivi s kontrolnim scenarijem
-neizmijenjenog kostura.</p>
+kopiji kostura. U radu navodi i obrazlaže svaku izmjenu. U tom slučaju
+tim pri prelasku na novu verziju kostura samostalno usklađuje svoju
+kopiju. Rezultati dobijeni s izmijenjenim jezgrom ne mogu se neposredno
+porediti s rezultatima kontrolnog scenarija neizmijenjenog kostura.</p>
 <p><strong>Oznake:</strong> grupe su A, B, C (D), obavezno u kodu, na
 prikazima i u radu. Teritorije su u kosturu T1–T3; tim ih smije
 imenovati drugačije (npr. stvarnim nazivima u fazi mape).</p>
@@ -270,16 +270,35 @@ kosturu su domaćinstva jednonacionalna; mješovita nastaju samo kroz
 mehanizam tima (brak).</li>
 <li>Domaćinstvo bez članova se briše, a stan se oslobađa.</li>
 </ul>
-<p>Početni sastav (<em>probno</em>; u fazi mape iz popisa 2013, Knjiga
-3):</p>
+<p><strong>Početni sastav</strong> (odluka od 01.12.2026.) utvrđuje se
+prema popisu BiH iz 2013. godine (BHAS, tabele 2.1 i 9.1).</p>
 <ul>
-<li>15 % domaćinstava su penzioneri (1–2 osobe, 65–85 godina);</li>
-<li>ostala domaćinstva imaju 1 ili 2 odrasla (2 s vjerovatnoćom 0,7;
-25–64 godine) i djecu (Poissonova raspodjela, prosjek
-<code>djece-selo</code> 1,8 ili <code>djece-grad</code> 1,2; 0–17
-godina);</li>
-<li>svi članovi su iz grupe izabrane prema sastavu teritorije.</li>
+<li>Za cijeli modelirani svijet veličine domaćinstava određuju se prema
+tabeli 9.1, a dobne kvote stanovništva prema tabeli 2.1. Metodom
+najvećih ostataka raspodjeljuju se cjelobrojne vrijednosti uz očuvanje
+tačnog zbira.</li>
+<li>Dob se bira ravnomjerno unutar petogodišnjih dobnih razreda, pri
+čemu je otvoreni dobni razred 85+ predstavljen rasponom 85–99 godina, a
+otvoreni razred domaćinstava 8+ domaćinstvima s devet članova. Te su
+vrijednosti pretpostavke za otvorene razrede i ne predstavljaju dodatne
+popisne podatke.</li>
+<li>Višečlanom domaćinstvu najprije se dodjeljuje odrasla osoba u dobi
+od najmanje 35 godina ako takva osoba postoji, a jednočlanom domaćinstvu
+odrasla osoba u dobi od najmanje 18 godina. Preostali članovi
+raspoređuju se nasumično, od starijih prema mlađima. Porodične veze su
+sintetičke, pa se za roditelja bira član koji je najmanje 18 godina
+stariji od djeteta ako takav član postoji, dok je u vrlo malom svijetu
+dovoljan odrasli član.</li>
+<li>Svi članovi domaćinstva pripadaju grupi odabranoj prema sastavu
+teritorije. Početna dobna raspodjela zajednička je za selo i grad.</li>
+<li>Slajderi <code>djece-selo</code> i <code>djece-grad</code> zadržani
+su radi kompatibilnosti i ne utiču na početni sastav.</li>
 </ul>
+<p>Izvor: Agencija za statistiku BiH, <em>Popis stanovništva,
+domaćinstava i stanova u Bosni i Hercegovini, 2013. Rezultati
+popisa</em>, Sarajevo, juni 2016, tabela 2.1 (str. 28–29) i tabela 9.1
+(str. 131), <a href="https://unstats.un.org/unsd/demographic/sources/census/wphc/BIH/BIH-2016-06-30.pdf">izvorni
+PDF</a>.</p>
 <h3 id="23-firma">2.3 Firma</h3>
 <table>
 <thead>
@@ -368,11 +387,11 @@ godine, a na početku većinsku grupu četvrti.</p>
 <h2 id="3-vrijeme-i-skala">3. Vrijeme i skala</h2>
 <ul>
 <li>1 tick = 1 godina. <strong>Period i broj tickova bira tim</strong>
-(osnovno 20): npr. 20 godina od popisa 2013, ili 30 godina prije rata
-(1961–1991), kad je etnička pripadnost u prosjeku bila slabija (manji
-<code>identitet-prosjek</code>). Period koji obuhvata 1992–1995 ne može
-objasniti promjene iz rata, jer rata nema u modelu. Plata, korpa i
-trošak puta su godišnji.</li>
+(osnovno 20; odluka od 31.10.2026.): npr. 20 godina od popisa 2013, ili
+30 godina prije rata (1961–1991), kad je etnička pripadnost u prosjeku
+bila slabija (manji <code>identitet-prosjek</code>). Period koji
+obuhvata 1992–1995 ne može objasniti promjene iz rata, jer rata nema u
+modelu. Plata, korpa i trošak puta su godišnji.</li>
 <li>U apstraktnoj fazi jedan agent je jedna osoba. Skala (koliko
 stvarnih osoba predstavlja agent) dolazi u fazi mape.</li>
 </ul>
@@ -407,6 +426,7 @@ od korpe.</li>
 ne pokriva korpu četvoročlane porodice (1,6 prema 2,1). To odgovara
 stanju u BiH, ali to treba provjeriti na podacima u fazi mape.</p>
 <h3 id="42-tržište-rada-svaki-tick">4.2 Tržište rada (svaki tick)</h3>
+<p>Tačke 4–5 usklađene su s kosturom v0.4 odlukom od 01.12.2026.</p>
 <ol type="1">
 <li><strong>Penzija i otkaz:</strong> s 65 godina osoba odlazi u penziju
 i ostavlja posao. Zaposleni gube posao s vjerovatnoćom
@@ -417,20 +437,36 @@ i ostavlja posao. Zaposleni gube posao s vjerovatnoćom
 <li>zaposleni: s vjerovatnoćom <code>ambicija</code>;</li>
 <li>svi odrasli iz domaćinstva ispod korpe: uvijek.</li>
 </ul></li>
-<li><strong>Ponude:</strong> tražilac gleda otvorene firme sa slobodnim
-mjestom i platom većom od svog sadašnjeg neto prihoda:
+<li><strong>Ponude.</strong> Tražilac posla razmatra otvorene firme sa
+slobodnim radnim mjestom. Nominalna plata firme ne mora biti veća od
+njegovog sadašnjeg prihoda; o prijavi odlučuje samo lična korist iz
+tačke 4 (odluka od 22.11.2026.). Razmatraju se firme:
 <ul>
 <li>u svom mjestu i do <code>max-putovanje</code>;</li>
 <li>s vjerovatnoćom <code>ambicija</code> još jednu slučajnu dalju
 firmu, za koju bi se porodica morala seliti.</li>
 </ul></li>
-<li><strong>Prijava:</strong> tražilac se prijavljuje na ponudu s
-najvećom ličnom koristi:
+<li><strong>Prijava:</strong> U svakom krugu tražilac se prijavljuje
+firmi koja mu donosi najveću ličnu korist među opcijama iz tačke 3 koje
+još imaju slobodno, nerezervisano radno mjesto i kojima se te godine još
+nije prijavio, pri čemu se korist računa kao
 <code>tezina-zarade × (novi neto prihod − sadašnji neto prihod) / korpa-osnovna</code>,
-gdje je neto prihod umanjen za trošak puta. Prijavljuje se samo ako je
-korist &gt; 0.</li>
-<li><strong>Izbor:</strong> firme, slučajnim redom, primaju
-<strong>najsposobnije</strong> prijavljene dok se ne popune.</li>
+a neto prihod podrazumijeva prihod umanjen za trošak puta. Tražilac se
+prijavljuje samo ako je korist &gt; 0. Tražioci posla i skup opcija za
+svakog od njih, koji uključuje najviše jednu nasumično odabranu
+udaljeniju firmu, određuju se jednom godišnje, prije prvog kruga.</li>
+<li><strong>Izbor i ponovljeni krugovi:</strong> Nakon prijava firme
+slučajnim redoslijedom primaju <strong>najsposobnije</strong>
+prijavljene tražioce do popune slobodnih radnih mjesta. Primljeni
+tražilac više ne učestvuje u krugovima te godine. Odbijeni tražioci,
+uključujući već zaposlene, učestvuju u sljedećem krugu prema tački 4.
+Radno mjesto oslobođeno prelaskom zaposlenog dostupno je u narednom
+krugu tražiocima kojima je ta firma u godišnjem skupu opcija. Radno
+mjesto iz ponude koja zahtijeva selidbu rezerviše se do odluke porodice
+iz tačke 6. Krugovi se ponavljaju dok neki krug ne završi bez novog
+prijema ili rezervacije, odnosno dok ne preostane nijedna korisna
+prijava. Nakon odluke porodice ne održava se dopunski krug za
+neostvarene ponude udaljenih firmi.</li>
 <li><strong>Ponuda koja traži selidbu:</strong> ostaje ponuda samo do
 odluke porodice (odjeljak 5). Ako se porodica ne seli, ponuda
 propada.</li>
@@ -474,10 +510,10 @@ T  = trosak-selidbe (+ trosak-granice ako mijenja teritoriju)</code></pre>
 <p>Domaćinstvo se seli ako je <strong>K &gt; 0</strong> i ima
 <strong>novac ≥ T</strong>. Udio grupe u četvrti računa se jednom na
 početku selidbi u ticku.</p>
-<p><strong>Težine:</strong> plate, korpa i trošak puta su iz podataka, a
-težine nisu. Odluka zavisi samo od odnosa težina (ako se obje pomnože
-istim brojem, nijedna odluka se ne mijenja). Zato je
-<code>tezina-zarade</code> = 1 (zarada se mjeri u korpama), a
+<p><strong>Težine</strong> (odluka od 31.10.2026.): plate, korpa i
+trošak puta su iz podataka, a težine nisu. Odluka zavisi samo od odnosa
+težina (ako se obje pomnože istim brojem, nijedna odluka se ne mijenja).
+Zato je <code>tezina-zarade</code> = 1 (zarada se mjeri u korpama), a
 <code>tezina-identiteta</code> je <strong>slajder</strong> (0–4) s
 jasnim značenjem: koliko korpi godišnje bi osoba s identitetom 1 dala da
 ne bude potpuno bez ljudi svoje grupe u četvrti. Vrijednost se
@@ -539,7 +575,13 @@ penziju.</li>
 godine 0,002; 65–74 0,02; 75–84 0,06; 85 i više 0,15.</li>
 <li><strong>Rađanje:</strong> domaćinstvo s bar jednom odraslom osobom
 od 20 do 44 godine dobija dijete s vjerovatnoćom
-<code>stopa-radjanja</code> (<em>probno</em> 0,08).
+<code>stopa-radjanja</code> = 0,032 (odluka od 01.12.2026.), uz
+kalibraciju prema ciljnom natalitetu od 7,72 rođenih na 1.000 stanovnika
+godišnje na osnovu podataka Svjetske banke za 2024. godinu. Izmjereni
+prosjek u kontrolnom scenariju iznosi 7,7774 na 1.000 stanovnika
+godišnje. Mortalitet iz tačke 2 i dalje se zasniva na probnim,
+nekalibrisanim vrijednostima. Izvor cilja: <a href="https://fred.stlouisfed.org/series/SPDYNCBRTINBIH">Svjetska banka,
+natalitet BiH za 2024, preko FRED-a</a>.
 <ul>
 <li><strong>Pojednostavljenje kostura:</strong> partner se ne modelira,
 pa rađa i domaćinstvo s jednom odraslom osobom. Mehanizam „brak“ ovo
@@ -567,6 +609,20 @@ novca, osoba ostaje.</li>
 </ol>
 <p>Nema doseljavanja ni iseljavanja u inostranstvo; to je mehanizam za
 tim.</p>
+<p><strong>Poznata pojednostavljenja kostura</strong> (odluka od
+22.11.2026.). Kostur namjerno zadržava ova pojednostavljenja. Tim koji
+treba drugačija pravila mijenja ih u svom mehanizmu.</p>
+<ul>
+<li>Djeca koja ostanu bez odraslih ostaju u stanu. Starateljstvo se ne
+modelira.</li>
+<li>U podijeljenim školama učenici iz grupe <code>ostali</code> pohađaju
+prvu školu u mjestu.</li>
+<li>Pri rođenju djeteta u mješovitom domaćinstvu javlja se greška ako
+tim nije odredio pravilo za utvrđivanje grupe djeteta. U samom kosturu
+takva domaćinstva ne nastaju.</li>
+<li>Kapaciteti firmi ne rastu s populacijom, pa demografski rast može
+povećati nezaposlenost.</li>
+</ul>
 <h2 id="7-redoslijed-u-ticku">7. Redoslijed u ticku</h2>
 <ol type="1">
 <li>demografija</li>
@@ -845,11 +901,11 @@ pokazuje učinak svog mehanizma tako što pusti isti model, s istim
 početnim stanjima (<code>random-seed</code>) i istim parametrima, s
 mehanizmom i bez njega, uz najmanje 10 ponavljanja. Kontrolni scenarij
 je dodatna provjera, jer isključuje sve odjednom.</p>
-<p><strong>Više mehanizama:</strong> broj mehanizama po timu nije
-propisan; mjerilo je da simulacija bude korisna. Ako tim ima više
-mehanizama, svaki ima svoj prekidač, a učinak se pokazuje za svaki
-posebno i za sve zajedno (za dva mehanizma: nijedan, samo prvi, samo
-drugi, oba).</p>
+<p><strong>Više mehanizama</strong> (odluka od 31.10.2026.): broj
+mehanizama po timu nije propisan; mjerilo je da simulacija bude korisna.
+Ako tim ima više mehanizama, svaki ima svoj prekidač, a učinak se
+pokazuje za svaki posebno i za sve zajedno (za dva mehanizma: nijedan,
+samo prvi, samo drugi, oba).</p>
 <h2 id="11a-slojevi-i-čitljivost-rezultata">11a. Slojevi i čitljivost
 rezultata</h2>
 <p>Kostur ima mnogo sila, a isti ishod može imati više uzroka. Na
@@ -963,8 +1019,8 @@ dva tima, atribut prelazi u kostur.</li>
 </ul>
 <h2 id="13-spajanje-svi-zajedno-nije-obavezno">13. Spajanje (svi
 zajedno, nije obavezno)</h2>
-<p>Poređenje na istim mjerama (tačke 1 i 2) omogućava zajedničko
-jezgro.</p>
+<p>Zajedničko jezgro omogućava poređenje na osnovu istih mjera (tačke 1
+i 2).</p>
 <ol type="1">
 <li>Svi modeli se puste kroz isti kontrolni scenarij i iste scenarije s
 mehanizmom.</li>
@@ -979,10 +1035,18 @@ iz popisa 2013.</li>
 <li><code>prag</code>, <code>prag-mjesovito</code>, težine i parametri
 modula: polazne vrijednosti iz literature, ankete ili kalibracije; do
 tada slajderi.</li>
-<li>Početni sastav domaćinstava, starosna struktura, stope rađanja i
-umiranja, korpa i plate: iz popisa 2013 i statistike, u fazi mape.</li>
-<li>Sve osnovne vrijednosti su probne i biće kalibrisane na kostur
-v0.3.</li>
+<li>Stope umiranja, korpu i plate treba kalibrisati prema statističkim
+podacima u fazi mape. Početne dobne kvote i veličine domaćinstava
+usklađene su s popisom iz 2013. godine, stopa rađanja kalibrisana je u
+kosturu v0.4, a sintetičke porodične veze ostaju pojednostavljenje
+(odluka od 01.12.2026.).</li>
+<li>Otvoreno tumačenje: najviše jedna selidba godišnje, uključujući
+odvajanje. Kostur primjenjuje to ograničenje, ali ga u ugovoru treba
+izričito potvrditi ili zamijeniti (evidentirano odlukom od
+01.12.2026.).</li>
+<li>Uz izuzetak početnih dobnih kvota i veličina domaćinstava te
+kalibrisane stope rađanja, osnovne vrijednosti i dalje su probne i bit
+će kalibrisane na kosturu v0.4 (odluka od 01.12.2026.).</li>
 </ul>
 </body>
 </html>
