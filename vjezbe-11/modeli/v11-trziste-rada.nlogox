@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="utf-8"?>
+<model version="NetLogo 7.0.4" snapToGrid="false">
+  <code><![CDATA[;; =========================================================
+;; MIS V10 - TRZISTE RADA U NASELJU
+;; Jedan tick = jedan mjesec; maksimalno 52 mjeseca
+;; Verzija za NetLogo 7 (koristi set-topology)
+;; =========================================================
+
+breed [stanovnici stanovnik]
+
+globals [
+  firma
+  zaposljavanja-ukupno
+  otpustanja-ukupno
+  doseljavanja-ukupno
+  odseljavanja-ukupno
+]
+
+patches-own [
+  stanje                       ;; poslovno stanje firme: 0 do 1
+  radna-mjesta                 ;; ukupan kapacitet firme (zauzeta + slobodna)
+  mjeseci-ispod-minimuma       ;; uzastopni mjeseci sa premalo zaposlenih
+  aktivna?                     ;; da li firma jos posluje
+]
+
+stanovnici-own [
+  zaposlen?                    ;; true / false
+  nezaposlen-mjeseci           ;; broj uzastopnih mjeseci bez posla
+]
+
+;; ---------------- SETUP ----------------
+
+to setup
+  clear-all
+  random-seed sjeme
+
+  if stanje-firme-min > stanje-firme-max [
+    error "Minimum stanja firme ne smije biti veci od maksimuma."
+  ]
+  if (stanje-firme-min < 0) or (stanje-firme-max > 1) [
+    error "Stanje firme mora biti izmedju 0 i 1."
+  ]
+  if pocetni-broj-stanovnika > maksimalni-broj-stanovnika [
+    error "Pocetni broj stanovnika ne smije biti veci od maksimalnog."
+  ]
+  if maksimalni-broj-stanovnika > 440 [
+    error "U svijetu 21 x 21 ima 440 mjesta izvan firme."
+  ]
+
+  postavi-svijet
+  postavi-firmu
+  postavi-stanovnike
+
+  set zaposljavanja-ukupno 0
+  set otpustanja-ukupno 0
+  set doseljavanja-ukupno 0
+  set odseljavanja-ukupno 0
+
+  reset-ticks
+end
+
+to postavi-svijet
+  resize-world -10 10 -10 10
+  set-topology false false
+  ask patches [set pcolor 9]
+end
+
+to postavi-firmu
+  set firma patch 0 0
+  ask firma [
+    set pcolor orange
+    set stanje 0               ;; novo poslovno stanje odredjuje se pri go
+    set radna-mjesta pocetni-broj-pozicija
+    set mjeseci-ispod-minimuma 0
+    set aktivna? true
+  ]
+end
+
+to postavi-stanovnike
+  let lokacije patches with [self != firma]
+  ask n-of pocetni-broj-stanovnika lokacije [
+    sprout-stanovnici 1 [
+      set shape "person"
+      set size 0.8
+      set color red
+      set zaposlen? false
+      set nezaposlen-mjeseci 0
+    ]
+  ]
+end
+
+;; ---------------- JEDAN MJESEC ----------------
+
+to go
+  if ticks >= 120 [stop]
+  if not [aktivna?] of firma [stop]
+
+  odredi-stanje-firme
+  prilagodi-radna-mjesta
+
+  ;; U losem mjesecu firma ne zaposljava nove radnike.
+  ;; U neutralnom / dobrom mjesecu moze popuniti slobodna mjesta.
+  if [stanje] of firma >= 0.33 [
+    zaposli-lokalne-stanovnike
+    doseli-nove-stanovnike
+  ]
+
+  azuriraj-nezaposlenost
+  provjeri-zatvaranje
+
+  tick
+end
+
+to odredi-stanje-firme
+  ask firma [
+    set stanje stanje-firme-min +
+      random-float (stanje-firme-max - stanje-firme-min)
+  ]
+end
+
+to prilagodi-radna-mjesta
+  ;; Lose poslovanje: otkazi i smanjenje kapaciteta za do 5 mjesta.
+  if [stanje] of firma < 0.33 [
+    let broj-otkaza min (list 5 broj-zaposlenih)
+    ask n-of broj-otkaza (stanovnici with [zaposlen?]) [
+      set zaposlen? false
+      set nezaposlen-mjeseci 0
+      set color red
+    ]
+    set otpustanja-ukupno otpustanja-ukupno + broj-otkaza
+    ask firma [
+      set radna-mjesta max (list 0 (radna-mjesta - 5))
+    ]
+  ]
+
+  ;; Neutralno: bez promjene broja radnih mjesta.
+  ;; Dobro poslovanje: pet dodatnih radnih mjesta.
+  if [stanje] of firma > 0.66 [
+    ask firma [set radna-mjesta radna-mjesta + 5]
+  ]
+end
+
+to zaposli-lokalne-stanovnike
+  let kandidati stanovnici with [not zaposlen?]
+  let broj-novih min (list slobodna-radna-mjesta (count kandidati))
+
+  ask n-of broj-novih kandidati [
+    set zaposlen? true
+    set nezaposlen-mjeseci 0
+    set color green
+  ]
+  set zaposljavanja-ukupno zaposljavanja-ukupno + broj-novih
+end
+
+to doseli-nove-stanovnike
+  ;; Doseljavanje tek kada poslije lokalnog zaposljavanja
+  ;; jos ima slobodnih radnih mjesta.
+  let lokacije patches with [
+    self != firma and not any? stanovnici-here
+  ]
+
+  let mjesta slobodna-radna-mjesta
+  let prostor maksimalni-broj-stanovnika - count stanovnici
+  let broj-novih min (list mjesta prostor (count lokacije))
+
+  ask n-of broj-novih lokacije [
+    sprout-stanovnici 1 [
+      set shape "person"
+      set size 0.8
+      set color green
+      set zaposlen? true
+      set nezaposlen-mjeseci 0
+    ]
+  ]
+
+  set doseljavanja-ukupno doseljavanja-ukupno + broj-novih
+  set zaposljavanja-ukupno zaposljavanja-ukupno + broj-novih
+end
+
+to azuriraj-nezaposlenost
+  ;; Stanovnik odlazi nakon 6 uzastopnih mjeseci bez posla.
+  ask stanovnici with [not zaposlen?] [
+    set nezaposlen-mjeseci nezaposlen-mjeseci + 1
+    if nezaposlen-mjeseci >= 6 [
+      set odseljavanja-ukupno odseljavanja-ukupno + 1
+      die
+    ]
+  ]
+end
+
+to provjeri-zatvaranje
+  ifelse broj-zaposlenih < minimalno-zaposlenih [
+    ask firma [
+      set mjeseci-ispod-minimuma mjeseci-ispod-minimuma + 1
+    ]
+  ] [
+    ask firma [set mjeseci-ispod-minimuma 0]
+  ]
+
+  if [mjeseci-ispod-minimuma] of firma >= mjeseci-do-gasenja [
+    let preostali broj-zaposlenih
+    ask stanovnici with [zaposlen?] [
+      set zaposlen? false
+      set nezaposlen-mjeseci 0
+      set color red
+    ]
+    set otpustanja-ukupno otpustanja-ukupno + preostali
+
+    ask firma [
+      set aktivna? false
+      set radna-mjesta 0
+      set pcolor gray
+    ]
+  ]
+end
+
+;; ---------------- REPORTERI ZA MONITORE ----------------
+
+to-report broj-zaposlenih
+  report count stanovnici with [zaposlen?]
+end
+
+to-report broj-nezaposlenih
+  report count stanovnici with [not zaposlen?]
+end
+
+to-report slobodna-radna-mjesta
+  report max (list 0 (([radna-mjesta] of firma) - broj-zaposlenih))
+end
+]]></code>
+  <widgets>
+    <view x="346" wrappingAllowedX="false" y="32" frameRate="30.0" minPycor="-10" height="447" showTickCounter="true" patchSize="20.0" fontSize="10" wrappingAllowedY="false" width="452" tickCounterLabel="mjeseci" maxPycor="10" updateMode="1" maxPxcor="10" minPxcor="-10"></view>
+    <button x="12" y="15" height="38" disableUntilTicks="false" forever="false" kind="Observer" width="146" display="SETUP">setup</button>
+    <button x="170" y="15" height="38" disableUntilTicks="true" forever="true" kind="Observer" width="144" display="GO">go</button>
+    <slider x="12" step="1" y="78" max="99999" width="302" display="sjeme" height="50" min="0" direction="Horizontal" default="1234.0" variable="sjeme"></slider>
+    <slider x="12" step="1" y="129" max="200" width="302" display="pocetni-broj-stanovnika" height="50" min="0" direction="Horizontal" default="17.0" variable="pocetni-broj-stanovnika"></slider>
+    <slider x="12" step="1" y="180" max="200" width="302" display="maksimalni-broj-stanovnika" height="50" min="1" direction="Horizontal" default="18.0" variable="maksimalni-broj-stanovnika"></slider>
+    <slider x="12" step="1" y="231" max="200" width="302" display="pocetni-broj-pozicija" height="50" min="0" direction="Horizontal" default="20.0" variable="pocetni-broj-pozicija"></slider>
+    <slider x="12" step="0.01" y="282" max="1" width="302" display="stanje-firme-min" height="50" min="0" direction="Horizontal" default="0.0" variable="stanje-firme-min"></slider>
+    <slider x="12" step="0.01" y="333" max="1" width="302" display="stanje-firme-max" height="50" min="0" direction="Horizontal" default="0.21" variable="stanje-firme-max"></slider>
+    <slider x="12" step="1" y="384" max="30" width="302" display="minimalno-zaposlenih" height="50" min="0" direction="Horizontal" default="5.0" variable="minimalno-zaposlenih"></slider>
+    <slider x="12" step="1" y="435" max="12" width="302" display="mjeseci-do-gasenja" height="50" min="1" direction="Horizontal" default="3.0" variable="mjeseci-do-gasenja"></slider>
+    <monitor x="812" precision="0" y="33" height="60" fontSize="11" width="157" display="Zaposleni">broj-zaposlenih</monitor>
+    <monitor x="980" precision="0" y="33" height="60" fontSize="11" width="157" display="Nezaposleni">broj-nezaposlenih</monitor>
+    <monitor x="812" precision="0" y="102" height="60" fontSize="11" width="157" display="Stanovnici">count stanovnici</monitor>
+    <monitor x="980" precision="0" y="102" height="60" fontSize="11" width="157" display="Radna mjesta">[radna-mjesta] of firma</monitor>
+    <monitor x="812" precision="0" y="171" height="60" fontSize="11" width="157" display="Slobodna mjesta">slobodna-radna-mjesta</monitor>
+    <monitor x="980" precision="2" y="171" height="60" fontSize="11" width="157" display="Stanje firme">[stanje] of firma</monitor>
+    <monitor x="812" precision="0" y="240" height="60" fontSize="11" width="157" display="Ispod minimuma (mj.)">[mjeseci-ispod-minimuma] of firma</monitor>
+    <monitor x="980" precision="0" y="240" height="60" fontSize="11" width="157" display="Firma aktivna?">[aktivna?] of firma</monitor>
+    <monitor x="812" precision="0" y="309" height="60" fontSize="11" width="157" display="Zaposljavanja ukupno">zaposljavanja-ukupno</monitor>
+    <monitor x="980" precision="0" y="309" height="60" fontSize="11" width="157" display="Otkazi ukupno">otpustanja-ukupno</monitor>
+    <monitor x="812" precision="0" y="378" height="60" fontSize="11" width="157" display="Doseljavanja ukupno">doseljavanja-ukupno</monitor>
+    <monitor x="980" precision="0" y="378" height="60" fontSize="11" width="157" display="Odseljavanja ukupno">odseljavanja-ukupno</monitor>
+    <plot x="346" autoPlotX="true" yMax="100.0" autoPlotY="true" yAxis="Broj stanovnika" y="508" xMin="0.0" height="258" legend="true" xMax="52.0" yMin="0.0" width="792" xAxis="Mjesec" display="Trziste rada u naselju">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="Zaposleni" color="-10899396" legend="true">
+        <setup></setup>
+        <update>plot broj-zaposlenih</update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Nezaposleni" color="-2674135" legend="true">
+        <setup></setup>
+        <update>plot broj-nezaposlenih</update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Ukupno stanovnika" color="-7500403" legend="true">
+        <setup></setup>
+        <update>plot count stanovnici</update>
+      </pen>
+    </plot>
+  </widgets>
+  <info>## WHAT IS IT?
+
+Model prikazuje zapošljavanje, otkaze i migracije u naselju s jednom firmom. Jedan tick je jedan mjesec; simulacija traje najviše 52 mjeseca. Svi stanovnici su sposobni za rad i na početku nezaposleni. Firma je centralni patch (0, 0), a stanovnici su turtles.
+
+## HOW IT WORKS
+
+Firma ima kapacitet `radna-mjesta`, koji nije isto što i trenutni broj zaposlenih. Svakog mjeseca slučajno se bira poslovno stanje iz intervala `[stanje-firme-min, stanje-firme-max]`.
+
+- Ispod 0,33: do pet otkaza, ukidanje do pet pozicija; bez novih zapošljavanja.
+- Od 0,33 do 0,66 uključujući granice: kapacitet se ne mijenja; mogu se popuniti slobodna mjesta.
+- Iznad 0,66: otvara se pet radnih mjesta i popunjavaju se slobodne pozicije.
+
+Firma najprije zapošljava nezaposlene lokalne stanovnike. Ako još ima slobodnih radnih mjesta, doseljavaju se novi stanovnici do `maksimalni-broj-stanovnika`. Nezaposleni stanovnik odlazi nakon šest uzastopnih mjeseci nezaposlenosti.
+
+Ako broj zaposlenih ostane ispod `minimalno-zaposlenih` tokom `mjeseci-do-gasenja` uzastopnih mjeseci, firma se zatvara; preostali zaposleni dobijaju otkaz i simulacija prestaje. Zeleni stanovnici su zaposleni, crveni nezaposleni. Svi imaju fiksnu lokaciju.
+
+## HOW TO USE IT
+
+Postavite slidere pa kliknite SETUP, zatim GO. Na lijevoj strani su slidere za sjeme, početni i maksimalni broj stanovnika, početni broj radnih mjesta, donju i gornju granicu stanja firme, minimalan potreban broj zaposlenih i broj mjeseci do gašenja.
+
+Na desnoj strani monitori prikazuju broj zaposlenih, nezaposlenih, broj stanovnika, radna mjesta, slobodna mjesta, trenutno poslovno stanje, mjesece ispod minimuma, status firme i kumulativne događaje. Grafikon prikazuje zaposlenost, nezaposlenost i broj stanovnika kroz vrijeme.
+
+Donja granica stanja firme mora biti manja ili jednaka gornjoj, a početni broj stanovnika ne smije biti veći od maksimalnog. Parametre mijenjajte prije SETUP.
+
+## THINGS TO NOTICE
+
+Broj zaposlenih nikada ne smije premašiti broj radnih mjesta. Broj stanovnika nikada ne smije premašiti zadani maksimum. Za razliku od broja zaposlenih, kapacitet radnih mjesta može ostati nepopunjen.
+
+## THINGS TO TRY
+
+Usporedite raspone poslovnog stanja 0–0.2 (loše), 0.4–0.6 (neutralno), i 0.7–1 (dobro). Izmijenite početni broj stanovnika i broj pozicija; ponovite pokretanje s istim sjemenom radi reproduktivnosti.
+
+## EXTENDING THE MODEL
+
+Uvesti više firmi, različite kvalifikacije radnika, nezavisne vjerovatnoće zapošljavanja, troškove rada, rezervacije pri doseljavanju, ili mogućnost ponovnog otvaranja firme.
+
+## NETLOGO FEATURES
+
+Korišteni su breed, patches-own, turtles-own, `n-of`, `sprout-stanovnici`, `die`, `ask`, `random-seed`, `tick` i reporteri za monitore. Firma je jedan patch, a stanovnici se smještaju na slobodne patcheve.
+
+## RELATED MODELS
+
+Srodni su modeli populacione dinamike, urbanih migracija i ekonomskih interakcija iz NetLogo Models Library.
+
+## CREDITS AND REFERENCES
+
+Nastavni primjer za Modeliranje i simulacije (MIS V10), FIT UNMO, 2026/27. Koncept definisan kao pojednostavljeni društveno-ekonomski model, bez empirijske kalibracije. NetLogo: https://www.netlogo.org/
+</info>
+  <turtleShapes>
+    <shape name="default" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="5"></point>
+        <point x="40" y="250"></point>
+        <point x="150" y="205"></point>
+        <point x="260" y="250"></point>
+      </polygon>
+    </shape>
+    <shape name="person" rotatable="false" editableColorIndex="0">
+      <circle x="110" y="5" marked="true" color="-1920102913" diameter="80" filled="true"></circle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="105" y="90"></point>
+        <point x="120" y="195"></point>
+        <point x="90" y="285"></point>
+        <point x="105" y="300"></point>
+        <point x="135" y="300"></point>
+        <point x="150" y="225"></point>
+        <point x="165" y="300"></point>
+        <point x="195" y="300"></point>
+        <point x="210" y="285"></point>
+        <point x="180" y="195"></point>
+        <point x="195" y="90"></point>
+      </polygon>
+      <rectangle endX="172" startY="79" marked="true" color="-1920102913" endY="94" startX="127" filled="true"></rectangle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="195" y="90"></point>
+        <point x="240" y="150"></point>
+        <point x="225" y="180"></point>
+        <point x="165" y="105"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="105" y="90"></point>
+        <point x="60" y="150"></point>
+        <point x="75" y="180"></point>
+        <point x="135" y="105"></point>
+      </polygon>
+    </shape>
+  </turtleShapes>
+  <linkShapes>
+    <shape name="default" curviness="0.0">
+      <lines>
+        <line x="-0.2" visible="false">
+          <dash value="0.0"></dash>
+          <dash value="1.0"></dash>
+        </line>
+        <line x="0.0" visible="true">
+          <dash value="1.0"></dash>
+          <dash value="0.0"></dash>
+        </line>
+        <line x="0.2" visible="false">
+          <dash value="0.0"></dash>
+          <dash value="1.0"></dash>
+        </line>
+      </lines>
+      <indicator>
+        <shape name="link direction" rotatable="true" editableColorIndex="0">
+          <line endX="90" startY="150" marked="true" color="-1920102913" endY="180" startX="150"></line>
+          <line endX="210" startY="150" marked="true" color="-1920102913" endY="180" startX="150"></line>
+        </shape>
+      </indicator>
+    </shape>
+  </linkShapes>
+  <previewCommands>setup
+repeat 18 [ go ]</previewCommands>
+</model>

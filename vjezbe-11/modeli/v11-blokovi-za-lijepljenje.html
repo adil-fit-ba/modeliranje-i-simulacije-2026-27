@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="bs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>V11 · Kod za copy-paste</title><style>body{font:18px/1.45 "Segoe UI",Arial,sans-serif;max-width:1100px;margin:auto;padding:24px;background:#eef1f4;color:#17212b}a{color:#a44b18}h1,h2{font-family:Georgia,Cambria,serif}pre{font:16px/1.35 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:16px;border-left:4px solid #b9531a}section{margin:2rem 0}nav{display:flex;gap:1rem;flex-wrap:wrap}button{font:16px "Segoe UI",sans-serif;padding:8px 14px;cursor:pointer}</style></head><body><nav><a href="../index.html">← Vježbe 11</a><a href="../prezentacije/v11-analiza-rezultata.html">Prezentacija</a></nav><h1>Kod za copy-paste · V11</h1><section id="excel"><h2>Excel formule</h2><p>Formule za list s podacima par-secenarija. Separator „;“; u nekim postavkama Excela je „,“.</p><button type="button" data-copy="kod-excel">Kopiraj</button><span role="status" aria-live="polite"></span><pre><code id="kod-excel">;; List s podacima: poslije brisanja 6 redova opisa zaglavlje je u redu 1, podaci u redovima 2–201.
+;; Kolone (par-secenarija): B sjeme, C snaga-utjecaja, K doseg, N posudbe-ukupno, O odbijanja-ukupno,
+;; Q mean [stav] of domacinstva, R standard-deviation [stav] of domacinstva
+
+;; Sredina, SD, medijan, min i max za posudbe uz snagu 0 (za 0,3 promijeniti 0 u 0,3)
+=AVERAGEIFS($N$2:$N$201; $C$2:$C$201; 0)
+=STDEV.S(IF($C$2:$C$201=0; $N$2:$N$201))
+=MEDIAN(IF($C$2:$C$201=0; $N$2:$N$201))
+=MINIFS($N$2:$N$201; $C$2:$C$201; 0)
+=MAXIFS($N$2:$N$201; $C$2:$C$201; 0)
+;; CV = SD / sredina, npr. ako je sredina u G2, a SD u H2:
+=H2/G2
+
+;; Uparivanje: na novom listu u koloni A sjeme 1–100 (A2:A101), zatim u B2 razlika za isto sjeme (0,3 minus 0):
+=SUMIFS(Podaci!$N:$N; Podaci!$B:$B; A2; Podaci!$C:$C; 0,3) - SUMIFS(Podaci!$N:$N; Podaci!$B:$B; A2; Podaci!$C:$C; 0)
+;; Broj parova s porastom:
+=COUNTIF(B2:B101; &quot;&gt;0&quot;)</code></pre></section><section id="trziste"><h2>BehaviorSpace · tržište rada</h2><p>Postavke eksperimenta za samostalni zadatak.</p><button type="button" data-copy="kod-trziste">Kopiraj</button><span role="status" aria-live="polite"></span><pre><code id="kod-trziste">;; Tools → BehaviorSpace → New, model v11-trziste-rada.nlogox
+;; Polje „Vary variables as follows“:
+[&quot;sjeme&quot; [1 1 100]]
+[&quot;stanje-firme-max&quot; 0.8 1]
+[&quot;stanje-firme-min&quot; 0]
+[&quot;pocetni-broj-stanovnika&quot; 17]
+[&quot;maksimalni-broj-stanovnika&quot; 18]
+[&quot;pocetni-broj-pozicija&quot; 20]
+[&quot;minimalno-zaposlenih&quot; 5]
+[&quot;mjeseci-do-gasenja&quot; 3]
+
+;; Repetitions: 1 · Setup: setup · Go: go · Time limit: prazno
+;; Measure runs at every step: isključeno (mjeri se samo na kraju)
+;; Mjere (svaka u svom redu):
+ticks
+[aktivna?] of firma
+count stanovnici
+count stanovnici with [zaposlen?]
+otpustanja-ukupno
+doseljavanja-ukupno
+odseljavanja-ukupno</code></pre></section><script>document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{const c=document.getElementById(b.dataset.copy);const s=b.nextElementSibling;try{await navigator.clipboard.writeText(c.textContent);s.textContent=' Kopirano.'}catch(e){const r=document.createRange();r.selectNodeContents(c);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);s.textContent=' Kod je označen. Kopirajte ga pomoću Ctrl+C.'}}));</script></body></html>

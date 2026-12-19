@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pravila za seminarski rad — Modeliranje i simulacije</title>
+<style>
+:root { --papir: #eef1f4; --list: #fff; --tinta: #17212b; --siva: #56636f; --linija: #d3dae1; --narandza: #b9531a;
+  --f-naslov: Cambria, Georgia, serif; --f-tekst: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --papir: #10161c; --list: #18212a; --tinta: #e3e9ee; --siva: #9ba8b4; --linija: #2a3540; --narandza: #f0894a; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--papir); color: var(--tinta); font: 17px/1.5 var(--f-tekst); }
+main { max-width: 960px; margin: 0 auto; padding: 2rem max(16px, env(safe-area-inset-left)) 3rem; }
+h1, h2, h3 { font-family: var(--f-naslov); line-height: 1.2; margin: 0 0 0.4rem; }
+h1 { font-size: 2.1rem; } h2 { font-size: 1.6rem; margin-top: 2.6rem; padding-top: 1.2rem; border-top: 1px solid var(--linija); }
+h3 { font-size: 1.2rem; margin-top: 1.6rem; }
+.oznaka { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--narandza); }
+.siva { color: var(--siva); }
+.veze { display: grid; gap: 0.7rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); margin-top: 0.8rem; }
+.veze a { display: block; text-decoration: none; background: var(--list); border: 1px solid var(--linija); border-radius: 6px; padding: 0.8rem 1rem; color: var(--tinta); }
+.veze a:hover, .veze a:focus-visible { border-color: var(--narandza); }
+.veze b { color: var(--narandza); }
+.veze span { display: block; color: var(--siva); font-size: 0.9rem; }
+footer { margin-top: 2.5rem; font-size: 0.85rem; color: var(--siva); border-top: 1px solid var(--linija); padding-top: 0.8rem; }
+ul,ol{padding-left:1.3rem}li{margin:.25rem 0}code{font-family:Consolas,monospace}a{color:var(--narandza)}
+.sadrzaj{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin:1rem 0;font-size:.95rem}
+@media print{.sadrzaj{display:none}body{background:#fff}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<main>
+  <span class="oznaka">Modeliranje i simulacije · FIT UNMO 2026/27</span>
+  <h1>Pravila za seminarski rad (projekat)</h1>
+  <p class="siva">Stanje: 19.12.2026. · prema uputama profesorice s predavanja 13.10.–08.12.2026.</p>
+  <nav class="sadrzaj"><a href="#polaganje">Polaganje</a><a href="#tim">Tim</a><a href="#tema">Tema</a><a href="#papir">Model na papiru</a><a href="#kod">Implementacija</a><a href="#eksperimenti">Eksperimenti</a><a href="#dokumentacija">Dokumentacija</a><a href="#predaja">Predaja i odbrana</a><a href="#ocjena">Ocjena</a><a href="#otvoreno">Otvoreno</a></nav>
+
+  <h2 id="polaganje">1. Polaganje</h2>
+  <ul>
+    <li><b>tokom semestra –</b> izrada modela u timu, predaja i odbrana</li>
+    <li><b>na ispitu –</b> teorija + model na zadanu temu</li>
+    <li>alat – <b>NetLogo</b> (na vježbama verzija 7.0.4)</li>
+  </ul>
+
+  <h2 id="tim">2. Tim</h2>
+  <ul>
+    <li>najviše 3 člana (samostalan rad dozvoljen, ali se ne preporučuje)</li>
+    <li>obavezan vođa, komunikacija preko vođe</li>
+    <li>vođa navodi doprinos svakog člana</li>
+    <li>moguće različite ocjene unutar tima</li>
+    <li>član koji nije radio (prema navodu vođe) ne polaže</li>
+    <li>projekat nije završen → ne polaže cijeli tim</li>
+    <li>moguća promjena sastava tokom semestra uz dogovor u timu</li>
+  </ul>
+
+  <h2 id="tema">3. Tema</h2>
+  <ul>
+    <li><b>društvo –</b> ljudi, domaćinstva i institucije kao agenti (moguća i firma kao agent u društvu)</li>
+    <li>neprihvatljive teme – život unutar jedne firme, tipovi ličnosti i pojave bez ljudi (npr. sam saobraćaj ili sama zaraza)</li>
+    <li><b>interakcije –</b> ishod nastaje iz interakcija među agentima</li>
+    <li><b>jedna pojava</b> u segmentu društva</li>
+    <li><b>jasan cilj</b> s definicijom svakog pojma iz cilja</li>
+    <li><b>podaci –</b> atributi, pravila i vrijednosti iz istraživanja, uz citiranje izvora</li>
+    <li>dozvoljeni izvori iz drugih država i mali upitnik, uz obrazloženje</li>
+    <li>nesigurna vrijednost = pretpostavka za ispitivanje u rasponu</li>
+    <li><b>originalnost –</b> vlastiti doprinos u odnosu na postojeće modele</li>
+    <li><b>složenost</b> primjerena broju članova (samo širenje, npr. virusa, nije dovoljno)</li>
+  </ul>
+
+  <h2 id="papir">4. Model na papiru</h2>
+  <ul>
+    <li>naziv i cilj</li>
+    <li>akteri i okruženje – agenti, patchevi, veze i institucije</li>
+    <li>atributi – značenje, početna vrijednost ili raspodjela, raspon i pravilo koje koristi atribut</li>
+    <li>vrijeme – značenje pojma tick, trajanje simulacije i broj ljudi po agentu (kod velikih pojava)</li>
+    <li>interakcije – ko s kim, kada, pod kojim uslovom, šta se mijenja i za koliko (formula)</li>
+    <li>novac ili domaćinstvo s uticajem na odluku ili ishod</li>
+    <li>slučajnost – gdje se javlja i s kojom raspodjelom ili vjerovatnoćom</li>
+    <li>mjera ishoda – šta se računa, u kojoj jedinici i kada se očitava</li>
+    <li>scenariji i kontrola</li>
+    <li>izvori i otvorena pitanja</li>
+    <li>primjer – <a href="https://adil-fit-ba.github.io/modeliranje-i-simulacije-2026-27/vjezbe-05/primjer-model-na-papiru-alat.html">model na papiru (vježbe 5)</a> · <a href="https://adil-fit-ba.github.io/modeliranje-i-simulacije-2026-27/vjezbe-05/lista-provjere-model-na-papiru.html">lista provjere</a></li>
+  </ul>
+
+  <h2 id="kod">5. Implementacija</h2>
+  <ul>
+    <li>svi timovi kodiraju; izmjene modela upisati u opis</li>
+    <li>svaki atribut i parametar koristi se u nekoj formuli ili utiče na drugi parametar</li>
+    <li>zapis i obrazloženje svakog procenta i svake vrijednosti</li>
+    <li>početne vrijednosti sa slidera (npr. prosjek), vrijednosti pojedinih agenata prema raspodjeli oko prosjeka</li>
+    <li>svaki slider ima svrhu</li>
+    <li>sačuvati sve verzije koda</li>
+  </ul>
+
+  <h2 id="eksperimenti">6. Eksperimenti i rezultati</h2>
+  <ul>
+    <li><b>scenarij</b> = jedna postavka početnih vrijednosti i parametara, povezana s ciljem</li>
+    <li>promjena jednog parametra, ostali fiksirani uz opis postupka</li>
+    <li><b>kontrola</b> – scenarij bez vlastitog mehanizma</li>
+    <li><b>ponavljanja</b> – najmanje 100 po scenariju (za pojedine modele i više), u alatu BehaviorSpace s parametrom <code>sjeme</code></li>
+    <li>po scenariju – <b>sredina, standardna devijacija (SD) i koeficijent varijacije (CV = SD / sredina)</b></li>
+    <li>postupak – <a href="https://adil-fit-ba.github.io/modeliranje-i-simulacije-2026-27/vjezbe-11/index.html">vježbe 11 · Analiza rezultata eksperimenata</a></li>
+  </ul>
+
+  <h2 id="dokumentacija">7. Dokumentacija</h2>
+  <ol>
+    <li>uvod – pojava, cilj i korisnici rezultata</li>
+    <li><b>srodni modeli (obavezno) –</b> autori modela na istu temu i doprinos vašeg rada</li>
+    <li>razrada modela – akteri, atributi, interakcije, formule i izvori</li>
+    <li>opis softvera – pokretanje, slideri, monitori i grafovi</li>
+    <li>scenariji i rezultati po scenariju – sredina, standardna devijacija (SD) i koeficijent varijacije (CV = SD / sredina)</li>
+    <li>diskusija uz pozivanje na rezultate</li>
+    <li>zaključak i moguće dorade</li>
+    <li>literatura</li>
+  </ol>
+
+  <h2 id="predaja">8. Predaja i odbrana</h2>
+  <ul>
+    <li>predaja – <b>funkcionalan model s izlazima</b> + dokumentacija</li>
+    <li>odbrana <b>na Fakultetu</b> (obavezan dolazak)</li>
+    <li>odbrana projekta <b>pismena</b>, uz pismene teorijske zadatke</li>
+    <li>moguća odbrana izvan termina ispita, termin i redoslijed naknadno</li>
+    <li>prezentacija projekata vjerovatno na predavanju</li>
+  </ul>
+
+  <h2 id="ocjena">9. Ocjena</h2>
+  <ul>
+    <li>ispravan model zasnovan na činjenicama</li>
+    <li>moguće odstupanje od očekivanog ishoda, uz obrazloženje i prijedlog poboljšanja</li>
+    <li>„dovoljno dobro“ rješenje bez obaveze obuhvata svih mogućih situacija</li>
+  </ul>
+
+  <h2 id="otvoreno">10. Još nije utvrđeno</h2>
+  <ul>
+    <li>rok, kanal i format predaje</li>
+    <li>bodovanje projekta, pismene odbrane i teorijskih zadataka</li>
+    <li>termini odbrane</li>
+  </ul>
+  <p class="siva">Pitanja: Adil Joldić, adil@edu.fit.ba · materijali s vježbi: <a href="https://adil-fit-ba.github.io/modeliranje-i-simulacije-2026-27/">adil-fit-ba.github.io/modeliranje-i-simulacije-2026-27</a></p>
+
+  <footer>Modeliranje i simulacije, Fakultet informacijskih tehnologija, Univerzitet „Džemal Bijedić“ u Mostaru, 2026/27.</footer>
+</main>
+</body>
+</html>

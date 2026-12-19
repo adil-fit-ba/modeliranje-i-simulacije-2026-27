@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>V11 · Analiza rezultata eksperimenata</title>
+<style>/* Raspored: mini-prezentacija od 10 slajdova; jedan slajd na ekranu (strelice), ili svi jedan ispod
+   drugog (način „Čitanje“). Papir je svijetao, svijet i putanje su na tamnoj podlozi kao u NetLogu. */
+:root {
+  --papir: #eef1f4; --list: #ffffff; --tinta: #17212b; --siva: #56636f; --linija: #d3dae1;
+  --narandza: #b9531a; --narandza-meko: #f6dfd0; --margina: #e5a3a3; --svijet: #0b0d10;
+  --za: #345da9; --protiv: #d73229; --neodlucni: #8d8d8d;
+  --f-naslov: "Bitter", "Georgia", "Cambria", serif;
+  --f-tekst: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
+  --t-0: 0.83rem; --t-1: 1rem; --t-2: 1.17rem; --t-3: 1.5rem; --t-4: 2.2rem; --t-5: 3.1rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --papir: #10161c; --list: #18212a; --tinta: #e3e9ee; --siva: #9ba8b4; --linija: #2a3540;
+    --narandza: #f0894a; --narandza-meko: #3a2416; --margina: #6b3535; --za: #5b86d6; --protiv: #e5574e; --neodlucni: #9a9a9a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --papir: #10161c; --list: #18212a; --tinta: #e3e9ee; --siva: #9ba8b4; --linija: #2a3540;
+  --narandza: #f0894a; --narandza-meko: #3a2416; --margina: #6b3535; --za: #5b86d6; --protiv: #e5574e; --neodlucni: #9a9a9a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { font-size: 18px; }
+@media (max-width: 600px) { html { font-size: 16px; } }
+body { margin: 0; background: var(--papir); color: var(--tinta); font-family: var(--f-tekst); line-height: 1.55; }
+[hidden] { display: none !important; }
+a { color: var(--narandza); text-underline-offset: 0.15em; }
+:focus-visible { outline: 3px solid var(--narandza); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--f-naslov); text-wrap: balance; line-height: 1.18; margin: 0; }
+p { margin: 0; }
+code { font-family: var(--f-mono); font-size: 0.9em; }
+p code, li code, td code { background: var(--narandza-meko); padding: 0.05em 0.3em; border-radius: 3px; }
+.okvir { max-width: 1200px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.oznaka { font-family: var(--f-mono); font-size: var(--t-0); letter-spacing: 0.08em; text-transform: uppercase; color: var(--narandza); font-weight: 500; }
+.siva { color: var(--siva); }
+.mala { font-size: var(--t-0); }
+
+/* traka na vrhu */
+.vrh { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--papir); border-bottom: 1px solid var(--linija); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--papir); }
+.vrh .okvir { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-block: 0.55rem; flex-wrap: wrap; }
+.vrh b { font-family: var(--f-naslov); font-weight: 700; }
+.nacin { display: flex; gap: 0.3rem; }
+button { font: 500 var(--t-0) var(--f-mono); border-radius: 4px; padding: 0.4rem 0.8rem; cursor: pointer;
+  border: 1px solid var(--narandza); background: transparent; color: var(--narandza); }
+button[aria-pressed="true"], button.glavno { background: var(--narandza); color: var(--list); }
+button:disabled { opacity: 0.45; cursor: default; }
+
+/* slajdovi */
+.slajd { padding-block: 2rem 6rem; scroll-margin-top: 3.4rem; }
+main.prezentacija .slajd { display: none; min-height: calc(100svh - 3.2rem); }
+main.prezentacija .slajd.aktivan { display: block; }
+main.citanje .slajd { border-bottom: 1px solid var(--linija); padding-block: 2.5rem; }
+.glava { display: grid; gap: 0.35rem; margin-bottom: 1.4rem; }
+.glava h2 { font-size: var(--t-4); max-width: 30ch; }
+.glava .podnaslov { font-size: var(--t-2); color: var(--siva); max-width: 52rem; }
+.dvije { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.dvije > * { min-width: 0; }
+@media (max-width: 900px) { .dvije { grid-template-columns: minmax(0, 1fr); } }
+.tekst { display: grid; gap: 1rem; }
+.tekst ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+.panel { background: var(--list); border: 1px solid var(--linija); border-radius: 6px; padding: 1rem; }
+.pitanje { background: var(--narandza-meko); border-radius: 4px; padding: 0.9rem 1rem; }
+.pitanje h3 { font-size: var(--t-1); margin-bottom: 0.25rem; }
+
+/* naslovni slajd */
+.naslovni { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 2.4rem; align-items: center; padding-top: 1rem; }
+.naslovni > * { min-width: 0; }
+.naslovni h1 { font-size: var(--t-5); letter-spacing: -0.01em; margin: 0.4rem 0 0.9rem; }
+.naslovni .teza { font-size: var(--t-3); font-family: var(--f-naslov); line-height: 1.3; }
+.naslovni .uvod { margin-top: 1rem; color: var(--siva); }
+@media (max-width: 900px) { .naslovni { grid-template-columns: minmax(0, 1fr); } }
+
+/* list papira: pravilo za model na papiru */
+.papir {
+  margin: 0; background-color: var(--list); border: 1px solid var(--linija); border-radius: 4px;
+  padding: 1rem 1.2rem 1.2rem 2.4rem; position: relative; line-height: 1.75rem;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.75rem - 1px), var(--linija) calc(1.75rem - 1px), var(--linija) 1.75rem);
+  background-position: 0 2.55rem;
+}
+.papir::before { content: ""; position: absolute; left: 1.5rem; top: 0; bottom: 0; width: 2px; background: var(--margina); }
+.papir figcaption { font-family: var(--f-mono); font-size: var(--t-0); color: var(--siva); letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.75rem; }
+.papir p, .papir li { font-family: var(--f-naslov); font-size: 1.08rem; }
+.papir ul { list-style: none; margin: 0; padding: 0 0 0 1.2rem; }
+.papir li::before { content: "→ "; color: var(--narandza); font-family: var(--f-tekst); }
+.papir b { color: var(--narandza); }
+
+/* kartice (pojava, sastavni dijelovi, koraci) */
+.kartice { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.kartica { background: var(--list); border: 1px solid var(--linija); border-radius: 6px; padding: 1rem; display: grid; gap: 0.6rem; align-content: start; }
+.kartica h3 { font-size: var(--t-2); }
+.kartica svg { width: 100%; height: auto; display: block; }
+.kartica ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.25rem; }
+.kartica .kod-cip { font-family: var(--f-mono); font-size: 0.78rem; color: var(--siva); border-top: 1px dashed var(--linija); padding-top: 0.5rem; }
+.korak-broj { font-family: var(--f-mono); font-weight: 500; color: var(--narandza); }
+
+/* SVG ilustracije: boje iz tokena */
+.il-osa { stroke: var(--siva); stroke-width: 1.5; }
+.il-tekst { fill: var(--siva); font: 13px var(--f-mono); }
+.il-tekst-veci { fill: var(--tinta); font: 600 15px var(--f-tekst); }
+.il-za { fill: var(--za); } .il-protiv { fill: var(--protiv); } .il-neo { fill: var(--neodlucni); }
+.il-prozor { fill: var(--narandza-meko); stroke: var(--narandza); stroke-dasharray: 4 3; }
+.il-strelica { stroke: var(--narandza); stroke-width: 2.5; fill: none; }
+.il-vrh { fill: var(--narandza); }
+.il-domet { fill: none; stroke: var(--narandza); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.il-svijet { fill: var(--svijet); }
+.il-kuca { fill: #eded2f; }
+.il-precrtano { stroke: var(--protiv); stroke-width: 3; }
+.il-oblak { fill: var(--list); stroke: var(--siva); stroke-width: 1.2; }
+
+/* kalkulator jednog susreta */
+.kalk { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.5rem; }
+.kalk > * { min-width: 0; }
+@media (max-width: 900px) { .kalk { grid-template-columns: minmax(0, 1fr); } }
+.klizaci { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem 1.2rem; }
+@media (max-width: 520px) { .klizaci { grid-template-columns: minmax(0, 1fr); } }
+.klizac { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.klizac label { font-family: var(--f-mono); font-size: var(--t-0); }
+.klizac output { font-family: var(--f-mono); font-size: var(--t-0); font-variant-numeric: tabular-nums; }
+.klizac input { grid-column: 1 / -1; width: 100%; accent-color: var(--narandza); }
+.racun { font-family: var(--f-mono); font-size: 0.86rem; line-height: 1.7; background: var(--papir); border-radius: 4px; padding: 0.7rem 0.9rem; overflow-x: auto; white-space: pre; }
+.racun .da { color: var(--za); font-weight: 600; } .racun .ne { color: var(--protiv); font-weight: 600; }
+.dugmad { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+
+/* putanje stava */
+.putanje-okvir { background: var(--svijet); border-radius: 6px; padding: 0.6rem; }
+canvas.putanje { width: 100%; aspect-ratio: 2 / 1; display: block; }
+.izbor { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.izbor button { border-color: var(--linija); color: var(--siva); }
+.izbor button[aria-pressed="true"] { border-color: var(--narandza); color: var(--list); background: var(--narandza); }
+.legenda { display: flex; gap: 1rem; flex-wrap: wrap; font-size: var(--t-0); color: var(--siva); margin-top: 0.4rem; }
+.legenda i { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; margin-right: 0.35em; vertical-align: -0.05em; }
+.potpis { font-size: var(--t-0); color: var(--siva); margin-top: 0.4rem; }
+.potpis b { color: var(--tinta); font-weight: 600; }
+
+/* grafikoni iz mjerenja */
+svg.grafik { width: 100%; height: auto; display: block; overflow: visible; }
+.g-mreza { stroke: var(--linija); stroke-width: 1; } .g-os { stroke: var(--siva); stroke-width: 1; }
+.g-oznaka { fill: var(--siva); font: 12px var(--f-mono); } .g-naslov-x { fill: var(--siva); font: 12px var(--f-tekst); }
+.g-vrijednost { fill: var(--tinta); font: 500 12px var(--f-mono); }
+.g-raspon { stroke: var(--narandza); stroke-width: 3; stroke-linecap: round; opacity: 0.35; }
+.g-tacka { fill: var(--narandza); }
+.g-ref { stroke: var(--siva); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.g-ref-tekst { fill: var(--siva); font: italic 12px var(--f-tekst); }
+
+/* kod */
+.kodovi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+.kodovi > * { min-width: 0; }
+@media (max-width: 900px) { .kodovi { grid-template-columns: minmax(0, 1fr); } }
+.kod { background: var(--list); border: 1px solid var(--linija); border-radius: 6px; overflow: hidden; }
+.kod .jezik { font-family: var(--f-mono); font-size: var(--t-0); padding: 0.4rem 0.8rem; border-bottom: 1px solid var(--linija); color: var(--siva); }
+.kod pre { margin: 0; padding: 0.8rem; overflow-x: auto; }
+.kod code { font-size: 14px; line-height: 1.55; white-space: pre; }
+.kod .kom { color: var(--siva); font-style: italic; }
+.kod mark { background: var(--narandza-meko); color: inherit; border-radius: 2px; padding: 0 0.15em; }
+.kod mark b { color: var(--narandza); font-family: var(--f-tekst); }
+.oblacici { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+.oblacici div { border-left: 3px solid var(--narandza); padding-left: 0.8rem; }
+.oblacici b.br { font-family: var(--f-mono); color: var(--narandza); margin-right: 0.3rem; }
+
+/* probaj */
+.veze { display: grid; gap: 0.7rem; }
+.veze a { display: block; text-decoration: none; background: var(--list); border: 1px solid var(--linija); border-radius: 6px; padding: 0.8rem 1rem; color: var(--tinta); }
+.veze a:hover { border-color: var(--narandza); }
+.veze a b { color: var(--narandza); }
+.veze a span { display: block; color: var(--siva); font-size: var(--t-0); }
+.literatura { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; font-size: 0.92rem; }
+
+/* donja navigacija */
+.navigacija { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--papir); border-top: 1px solid var(--linija);
+  padding-bottom: env(safe-area-inset-bottom, 0px); }
+.navigacija .okvir { display: flex; align-items: center; gap: 0.8rem; padding-block: 0.5rem; }
+.navigacija .naslov-slajda { flex: 1; min-width: 0; font-size: var(--t-0); color: var(--siva); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.navigacija .broj { font-family: var(--f-mono); font-size: var(--t-0); font-variant-numeric: tabular-nums; }
+.napredak { position: absolute; top: -1px; left: 0; height: 2px; background: var(--narandza); transition: width 0.25s; }
+main.citanje ~ .navigacija { display: none; }
+@media (prefers-reduced-motion: reduce) { .napredak { transition: none; } }
+</style>
+<style>
+:root {--f-tekst:"Segoe UI",Arial,sans-serif;--f-mono:Consolas,"Courier New",monospace;--f-naslov:Georgia,Cambria,serif}
+body {line-height:1.3}
+.okvir {max-width:1400px;padding-inline:24px}
+.slajd {padding-block:.65rem 4rem}
+.glava {margin-bottom:.55rem;gap:.2rem}
+.glava h2 {font-size:2rem;max-width:none}
+.meni {display:flex;gap:1rem;flex-wrap:wrap;font-size:16px}
+.prevod {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:1rem;align-items:start}
+.prevod>* {min-width:0}
+blockquote {margin:0;padding:.55rem .7rem;background:var(--list);border-left:4px solid var(--narandza);font:18px/1.35 var(--f-naslov)}
+blockquote cite {display:block;color:var(--siva);font:16px/1.3 var(--f-tekst);margin-bottom:.25rem}
+.analogija {margin-top:.5rem}
+pre {white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.25 var(--f-mono)}
+code,.kod code {font-size:16px}
+.kod code {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.2}
+.kod pre {padding:.45rem .65rem;font:16px/1.2 var(--f-mono);overflow:visible}
+.kod .jezik {font-size:14px;padding:.25rem .65rem}
+.analogija pre {background:var(--list);padding:.4rem;margin:.2rem 0;border-left:2px solid var(--linija)}
+.analogija p,.izvori {font-size:16px;color:var(--siva)}
+.predvidi {margin:.55rem 0;font-size:18px}
+.predvidi b,.obrazlozenja h3,.provjera h3 {color:var(--narandza)}
+.obrazlozenja {display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:.5rem;font-size:17px}
+.obrazlozenja h3,.provjera h3 {font:600 17px/1.25 var(--f-tekst);margin-bottom:.2rem}
+.provjera {border-top:1px solid var(--linija);padding-top:.35rem;margin-top:.4rem}
+.provjera pre {margin:.2rem 0}
+.provjera p {font-size:17px}
+.kw {color:var(--narandza);font-weight:600}.kom {color:var(--siva);font-style:italic}.str {color:var(--za)}
+.teza {font:1.65rem/1.4 var(--f-naslov);max-width:1000px;margin:1rem 0}
+.tekst p+p {margin-top:.5rem}
+.put {display:flex;gap:1.4rem;flex-wrap:wrap;margin:1.1rem 0}
+.put a {border-bottom:3px solid var(--narandza);padding-bottom:.3rem;text-decoration:none}
+table {width:100%;border-collapse:collapse;background:var(--list);font-size:18px}
+th,td {text-align:left;padding:.5rem .7rem;border-bottom:1px solid var(--linija);vertical-align:top}
+th {color:var(--narandza)}
+.chat {font:1.4rem/1.8 var(--f-mono);margin:1rem 0}.chat code {font-size:inherit}
+.akcent {border-left:4px solid var(--narandza);padding:.7rem 1rem;margin:.7rem 0;background:var(--list)}
+.izvori {margin-top:.6rem}
+.interaktivno {margin-top:.6rem}.interaktivno label {margin-right:1rem}.interaktivno fieldset {border:1px solid var(--linija);padding:.5rem .7rem;margin:.5rem 0}.interaktivno legend {font-size:16px}
+.interaktivno button {margin:.5rem .5rem .5rem 0}
+.interaktivno output {display:block;margin-top:.5rem}
+.kalk {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin:.6rem 0}.kalk label {display:flex;flex-direction:column;font-size:16px}.kalk input,.kalk select {font:18px var(--f-mono);padding:.25rem}
+.broj-veliki {font:2rem/1.2 var(--f-mono);color:var(--narandza)}
+@media(max-width:900px){.kalk{grid-template-columns:1fr 1fr}.prevod,.obrazlozenja{grid-template-columns:minmax(0,1fr)}.okvir{padding-inline:16px}.vrh b{font-size:16px}.glava h2{font-size:1.8rem}.slajd{scroll-margin-top:9rem}th,td{padding:.4rem .3rem;overflow-wrap:anywhere}table{font-size:16px}.interaktivno label{display:block;margin:.3rem 0}}
+@media print{@page{size:A4 landscape;margin:10mm}.vrh,.navigacija{display:none}main.prezentacija .slajd,main.citanje .slajd{display:block;min-height:0;padding:0;break-after:page;border:0}.okvir{padding:0;max-width:none}.interaktivno button{display:none}}
+details.akcent summary{cursor:pointer}details.akcent[open] summary{margin-bottom:.5rem}.kod pre{max-height:none}
+</style>
+</head>
+<body>
+<header class="vrh"><div class="okvir">
+<nav class="meni" aria-label="Meni vježbi"><a href="../index.html">← Vježbe 11</a><a href="../modeli/v11-blokovi-za-lijepljenje.html">Kod za copy-paste</a></nav>
+<b>V11 · Analiza rezultata eksperimenata</b>
+<div class="nacin" role="group" aria-label="Način prikaza"><button id="nacin-prezentacija" type="button" aria-pressed="true">Prezentacija</button><button id="nacin-citanje" type="button" aria-pressed="false">Čitanje</button></div>
+</div></header>
+<main id="slajdovi" class="prezentacija"><section class="slajd" id="s1" data-naslov="Analiza rezultata eksperimenata"><div class="okvir"><div class="glava"><span class="oznaka">19.12.2026. · 14:15–16:00</span><h2>Analiza rezultata eksperimenata</h2></div>
+<p class="teza">Jedno pokretanje prikazuje jedan mogući tok događaja. Rezultat eksperimenta utvrđuje se na osnovu svih ponavljanja.</p>
+<div class="tekst"><p>Modeliranje i simulacije · FIT UNMO<br>V11 · NetLogo 7.0.4 i Excel</p>
+<p>Nastavljamo rad na modelu posuđivanja alata s vježbi 10 i analiziramo dva eksperimenta iz BehaviorSpacea, <code>par-secenarija</code> i <code>osjetljivost-snage</code>. Ako nemate vlastite rezultate, koristite CSV datoteke s ove stranice.</p>
+<p><a href="../modeli/v11-posudjivanje-alata.nlogox">Model posuđivanja alata</a> · <a href="../podaci/v11-par-scenarija.csv">par-secenarija.csv</a> · <a href="../podaci/v11-osjetljivost-snage.csv">osjetljivost-snage.csv</a> · <a href="../modeli/v11-trziste-rada.nlogox">Model tržišta rada</a></p></div>
+<nav class="put" aria-label="Dijelovi časa"><a href="#s3">CSV</a><a href="#s4">Po scenariju</a><a href="#s8">Uparivanje</a><a href="#s10">Osjetljivost</a><a href="#s11">Dokumentacija</a><a href="#s12">Zadatak</a></nav>
+<p class="izvori">Slajdove mijenjate strelicama ← →. Opcija „Čitanje“ prikazuje sve slajdove na jednoj stranici.</p></div></section>
+<section class="slajd" id="s2" data-naslov="Polazište: dva eksperimenta s vježbi 10"><div class="okvir"><div class="glava"><span class="oznaka">14:15–14:25</span><h2>Polazište: dva eksperimenta s vježbi 10</h2></div><p>Na vježbama 10 postavljena su dva eksperimenta. Mijenjaju se samo <code>sjeme</code> i <code>snaga-utjecaja</code>. Ostale postavke su iste. Mjere se bilježe na kraju 52. sedmice.</p><table><thead><tr><th>Eksperiment</th><th>sjeme</th><th>snaga-utjecaja</th><th>Pokretanja</th><th>Konstantno</th></tr></thead><tbody><tr><td><code>par-secenarija</code></td><td>1–100</td><td>0 i 0,3</td><td>200</td><td>razgovor? true · zaliha 10 · p-potrebe 0,2 · naknada 2 · početni stav 0–1 · 52 sedmice</td></tr><tr><td><code>osjetljivost-snage</code></td><td>1–100</td><td>0, 0,1, 0,3, 0,6</td><td>400</td><td>isto</td></tr></tbody></table><p class="predvidi"><b>Pitanje za chat</b><br>Zašto <code>sjeme</code> ima vrijednosti od 1 do 100?</p><details class="akcent"><summary><b>Odgovor</b></summary><p>Svako sjeme daje različito početno naselje i različite slučajne događaje. Sto sjemena daje sto ponavljanja istog scenarija.</p></details></div></section>
+<section class="slajd" id="s3" data-naslov="CSV iz BehaviorSpacea"><div class="okvir"><div class="glava"><span class="oznaka">14:25–14:30</span><h2>CSV iz BehaviorSpacea</h2></div><p>U formatu Table output BehaviorSpace zapisuje jedan red po pokretanju. Šest redova iznad zaglavlja sadrži opis eksperimenta. Kolone redom sadrže broj pokretanja, parametre, korak i mjere.</p><ol><li>Otvorite CSV u Excelu i obrišite šest redova iznad reda <code>[run number]</code>.</li><li>Označite podatke i odaberite Insert → Table.</li><li>Provjerite broj redova. Za par scenarija treba ih biti 200, a za osjetljivost 400.</li></ol><div class="kod"><div class="jezik">CSV · prvih osam redova (skraćeno)</div><pre><code>&quot;BehaviorSpace results (NetLogo 7.0.4)&quot;,&quot;Table version 2.0&quot;
+&quot;v11-posudjivanje-alata.nlogox&quot;
+&quot;par-secenarija&quot;
+&quot;…datum i vrijeme…&quot;
+&quot;min-pxcor&quot;,&quot;max-pxcor&quot;,&quot;min-pycor&quot;,&quot;max-pycor&quot;
+&quot;-10&quot;,&quot;10&quot;,&quot;-10&quot;,&quot;10&quot;
+&quot;[run number]&quot;,&quot;sjeme&quot;,&quot;snaga-utjecaja&quot;, … ,&quot;posudbe-ukupno&quot;,&quot;odbijanja-ukupno&quot;, …
+&quot;2&quot;,&quot;1&quot;,&quot;0.3&quot;, … ,&quot;506&quot;,&quot;235&quot;, …</code></pre></div><p class="izvori">Ako Excel brojeve s decimalnom tačkom (0.3) prikaže kao tekst ili datum: prije otvaranja CSV-a u File → Options → Advanced isključiti „Use system separators“ i za decimalni separator upisati tačku. U formulama je separator argumenata „;“ ili „,“, zavisno od regionalnih postavki.</p></div></section>
+<section class="slajd" id="s4" data-naslov="Pet vrijednosti po scenariju"><div class="okvir"><div class="glava"><span class="oznaka">14:30–14:45</span><h2>Pet vrijednosti po scenariju</h2></div><p>Za svaku mjeru u svakom scenariju računamo pet statističkih vrijednosti.</p><table><thead><tr><th>Vrijednost</th><th>Značenje</th></tr></thead><tbody><tr><td>Sredina</td><td>prosječna vrijednost mjere u svim ponavljanjima</td></tr><tr><td>Standardna devijacija (SD)</td><td>rasipanje vrijednosti mjere oko sredine</td></tr><tr><td>Koeficijent varijacije (CV)</td><td>standardna devijacija podijeljena sredinom, za poređenje rasipanja mjera različitih veličina</td></tr><tr><td>Medijan</td><td>središnja vrijednost uređenog niza, manje osjetljiva na pojedinačne ekstremne vrijednosti</td></tr><tr><td>Min–max</td><td>najmanja i najveća vrijednost mjere u ponavljanjima</td></tr></tbody></table><ol><li>Odaberite Insert → PivotTable i dodajte <code>snaga-utjecaja</code> u Rows.</li><li>Dodajte istu mjeru više puta u Values. U Value Field Settings za svaki unos odaberite jednu od funkcija (Average, StdDev, Min i Max).</li><li>Izračunajte CV i medijan formulama pored PivotTable.</li></ol><p class="izvori">CV se ne tumači kada je sredina blizu nule. Formule su na stranici <a href="../modeli/v11-blokovi-za-lijepljenje.html">Kod za copy-paste</a>.</p></div></section>
+<section class="slajd" id="s5" data-naslov="Dvije standardne devijacije"><div class="okvir"><div class="glava"><span class="oznaka">14:45–14:50</span><h2>Dvije standardne devijacije</h2></div><p>Mjera iz modela <code>standard-deviation [stav] of domacinstva</code> pokazuje rasipanje stava <b>među domaćinstvima u jednom pokretanju</b>.</p><p>Standardna devijacija izračunata u Excelu pokazuje rasipanje <b>među ponavljanjima</b> i govori o stabilnosti rezultata.</p><p class="predvidi"><b>Pitanje za chat</b><br>Koja je od ove dvije vrijednosti veća za prosjek stava pri snazi 0?</p><details class="akcent"><summary><b>Odgovor</b></summary><p>Rasipanje stava među domaćinstvima iznosi oko 0,29, a standardna devijacija prosjeka stava među ponavljanjima oko 0,025.</p></details></div></section>
+<section class="slajd" id="s6" data-naslov="Tabela 1 · rezultati po scenariju"><div class="okvir"><div class="glava"><span class="oznaka">14:50–14:55</span><h2>Tabela 1 · rezultati po scenariju</h2></div><p>Prvo samostalno izračunajte vrijednosti, a zatim ih uporedite s tabelom.</p><details class="akcent"><summary><b>Tabela 1. Rezultati po scenariju (100 ponavljanja, 52 sedmice)</b></summary><table><thead><tr><th>Mjera</th><th>Snaga</th><th>Sredina</th><th>SD</th><th>CV</th><th>Medijan</th><th>Min–max</th></tr></thead><tbody><tr><td>prosjek stava</td><td>0</td><td>0,499</td><td>0,025</td><td>0,05</td><td>0,498</td><td>0,440–0,578</td></tr><tr><td></td><td>0,3</td><td>0,686</td><td>0,027</td><td>0,04</td><td>0,686</td><td>0,617–0,749</td></tr><tr><td>rasipanje stava</td><td>0</td><td>0,290</td><td>0,016</td><td>0,05</td><td>0,291</td><td>0,254–0,321</td></tr><tr><td></td><td>0,3</td><td>0,251</td><td>0,021</td><td>0,08</td><td>0,250</td><td>0,194–0,309</td></tr><tr><td>posudbe</td><td>0</td><td>454,1</td><td>17,5</td><td>0,04</td><td>455,5</td><td>398–485</td></tr><tr><td></td><td>0,3</td><td>498,6</td><td>7,3</td><td>0,01</td><td>499</td><td>479–514</td></tr><tr><td>odbijanja</td><td>0</td><td>57,1</td><td>20,1</td><td>0,35</td><td>55</td><td>21–149</td></tr><tr><td></td><td>0,3</td><td>183,7</td><td>17,4</td><td>0,09</td><td>185</td><td>142–235</td></tr><tr><td>doseg</td><td>0</td><td>0,889</td><td>0,030</td><td>0,03</td><td>0,890</td><td>0,810–0,960</td></tr><tr><td></td><td>0,3</td><td>0,974</td><td>0,016</td><td>0,02</td><td>0,980</td><td>0,930–1,000</td></tr><tr><td>zadovoljene potrebe</td><td>0</td><td>0,436</td><td>0,016</td><td>0,04</td><td>0,436</td><td>0,396–0,474</td></tr><tr><td></td><td>0,3</td><td>0,480</td><td>0,013</td><td>0,03</td><td>0,479</td><td>0,452–0,519</td></tr></tbody></table></details><p class="izvori">Broj odbijanja ima najveći CV i najviše zavisi od slučajnosti. Ponavljanja su najvažnija za takve mjere.</p></div></section>
+<section class="slajd" id="s7" data-naslov="Kontrola: snaga 0"><div class="okvir"><div class="glava"><span class="oznaka">14:55–15:00</span><h2>Kontrola: snaga 0</h2></div><p>Scenarij sa snagom 0 služi kao kontrola. Razgovor se odvija, a stav ostaje isti. Prosjek i rasipanje stava na kraju moraju biti jednaki početnim vrijednostima.</p><p class="predvidi"><b>Pitanje za chat</b><br>Šta biste zaključili da se prosjek stava promijenio pri snazi 0?</p><p class="izvori">Za svih 100 sjemena izmjerena razlika između završne i početne vrijednosti manja je od 10⁻¹⁵ i posljedica je zaokruživanja. Time je provjeren i model.</p></div></section>
+<section class="slajd" id="s8" data-naslov="Uparivanje po sjemenu"><div class="okvir"><div class="glava"><span class="oznaka">15:00–15:10</span><h2>Uparivanje po sjemenu</h2></div><p>Isto sjeme daje isto naselje, iste poznanike i iste početne stavove u oba scenarija. Razlikuje se samo <code>snaga-utjecaja</code>. Zato uz sredine poredimo i uparene rezultate.</p><ol><li>U PivotTable dodajte <code>sjeme</code> u Rows, <code>snaga-utjecaja</code> u Columns i mjeru u Values. Za mjeru odaberite Sum jer svaka ćelija sadrži jednu vrijednost.</li><li>Pored PivotTable dodajte kolonu s razlikom. Od vrijednosti za 0,3 oduzmite vrijednost za 0.</li><li>Izračunajte sredinu, medijan i raspon razlika te prebrojite parove s porastom.</li></ol><p class="predvidi"><b>Pitanje za chat</b><br>Šta znači pozitivna razlika u svih 100 parova?</p><details class="akcent"><summary><b>Tabela 2. Razlike u parovima (snaga 0,3 minus snaga 0, isto sjeme, 100 parova)</b></summary><table><thead><tr><th>Mjera</th><th>Sredina razlike</th><th>SD</th><th>Medijan</th><th>Min … max</th><th>Porast / pad / isto</th></tr></thead><tbody><tr><td>prosjek stava</td><td>+0,187</td><td>0,038</td><td>+0,182</td><td>+0,102 … +0,269</td><td>100 / 0 / 0</td></tr><tr><td>rasipanje stava</td><td>−0,038</td><td>0,025</td><td>−0,040</td><td>−0,092 … +0,029</td><td>9 / 91 / 0</td></tr><tr><td>posudbe</td><td>+44,4</td><td>16,8</td><td>+43,0</td><td>+9,0 … +100,0</td><td>100 / 0 / 0</td></tr><tr><td>odbijanja</td><td>+126,6</td><td>22,3</td><td>+127,5</td><td>+70,0 … +186,0</td><td>100 / 0 / 0</td></tr><tr><td>doseg</td><td>+0,085</td><td>0,034</td><td>+0,085</td><td>−0,020 … +0,170</td><td>98 / 1 / 1</td></tr><tr><td>potrebe</td><td>−2,2</td><td>30,6</td><td>−3,0</td><td>−62,0 … +79,0</td><td>45 / 53 / 2</td></tr></tbody></table></details></div></section>
+<section class="slajd" id="s9" data-naslov="Tumačenje para"><div class="okvir"><div class="glava"><span class="oznaka">15:10–15:15</span><h2>Tumačenje para</h2></div><ul><li>U svih 100 parova razgovor povećava prosjek stava, a time i broj posudbi.</li><li>Broj odbijanja raste više od broja posudbi. Zaliha iznosi 10 alata, pa novi zahtjevi češće stižu kada u centru nema alata.</li><li>Ukupan broj potreba ostaje isti jer potrebe ne zavise od stava. To je dodatna provjera.</li></ul><p class="predvidi"><b>Pitanje za chat</b><br>Zašto broj odbijanja raste više od broja posudbi?</p></div></section>
+<section class="slajd" id="s10" data-naslov="Osjetljivost snage"><div class="okvir"><div class="glava"><span class="oznaka">15:15–15:25</span><h2>Osjetljivost snage</h2></div><p>Ponovite postupak za četiri vrijednosti snage. Za svaku mjeru prikažite sredine na zasebnom linijskom grafikonu (Insert → Line Chart).</p><p class="predvidi"><b>Pitanje za chat</b><br>Mijenja li se rezultat ravnomjerno s porastom snage?</p><details class="akcent"><summary><b>Tabela 3 i grafikon: sredine (SD) po snazi, 100 ponavljanja</b></summary><div class="prevod"><div><table><thead><tr><th>snaga-utjecaja</th><th>Prosjek stava</th><th>Rasipanje stava</th><th>Posudbe</th><th>Odbijanja</th></tr></thead><tbody><tr><td>0</td><td>0,499 (0,025)</td><td>0,290 (0,016)</td><td>454,1 (17,5)</td><td>57,1 (20,1)</td></tr><tr><td>0,1</td><td>0,678 (0,020)</td><td>0,210 (0,017)</td><td>493,6 (8,9)</td><td>158,9 (15,2)</td></tr><tr><td>0,3</td><td>0,686 (0,027)</td><td>0,251 (0,021)</td><td>498,6 (7,3)</td><td>183,7 (17,4)</td></tr><tr><td>0,6</td><td>0,681 (0,036)</td><td>0,298 (0,020)</td><td>500,4 (7,7)</td><td>190,0 (17,2)</td></tr></tbody></table><p class="izvori">Rezultati pri snagama 0 i 0,3 jednaki su onima iz para scenarija jer ista sjemena i iste postavke daju iste rezultate.</p></div><div><svg viewBox="0 0 560 300" role="img" aria-label="Sredine prosjeka i rasipanja stava po snazi utjecaja" style="max-width:560px;width:100%;background:var(--list)"><line x1="50" x2="540" y1="255.0" y2="255.0" stroke="var(--linija)"/><text x="42" y="260.0" text-anchor="end" font-size="13" fill="var(--siva)">0,0</text><line x1="50" x2="540" y1="196.2" y2="196.2" stroke="var(--linija)"/><text x="42" y="201.2" text-anchor="end" font-size="13" fill="var(--siva)">0,2</text><line x1="50" x2="540" y1="137.5" y2="137.5" stroke="var(--linija)"/><text x="42" y="142.5" text-anchor="end" font-size="13" fill="var(--siva)">0,4</text><line x1="50" x2="540" y1="78.8" y2="78.8" stroke="var(--linija)"/><text x="42" y="83.8" text-anchor="end" font-size="13" fill="var(--siva)">0,6</text><line x1="50" x2="540" y1="20.0" y2="20.0" stroke="var(--linija)"/><text x="42" y="25.0" text-anchor="end" font-size="13" fill="var(--siva)">0,8</text><text x="50.0" y="275" text-anchor="middle" font-size="13" fill="var(--siva)">0</text><text x="131.7" y="275" text-anchor="middle" font-size="13" fill="var(--siva)">0,1</text><text x="295.0" y="275" text-anchor="middle" font-size="13" fill="var(--siva)">0,3</text><text x="540.0" y="275" text-anchor="middle" font-size="13" fill="var(--siva)">0,6</text><text x="295.0" y="294" text-anchor="middle" font-size="13" fill="var(--siva)">snaga-utjecaja</text><polyline points="50.0,108.5 131.7,55.9 295.0,53.5 540.0,54.9" fill="none" stroke="var(--narandza)" stroke-width="3"/><circle cx="50.0" cy="108.5" r="4" fill="var(--narandza)"/><circle cx="131.7" cy="55.9" r="4" fill="var(--narandza)"/><circle cx="295.0" cy="53.5" r="4" fill="var(--narandza)"/><circle cx="540.0" cy="54.9" r="4" fill="var(--narandza)"/><text x="536.0" y="44.9" text-anchor="end" font-size="14" fill="var(--narandza)">prosjek stava</text><polyline points="50.0,169.9 131.7,193.4 295.0,181.1 540.0,167.3" fill="none" stroke="var(--tinta)" stroke-width="3"/><circle cx="50.0" cy="169.9" r="4" fill="var(--tinta)"/><circle cx="131.7" cy="193.4" r="4" fill="var(--tinta)"/><circle cx="295.0" cy="181.1" r="4" fill="var(--tinta)"/><circle cx="540.0" cy="167.3" r="4" fill="var(--tinta)"/><text x="536.0" y="157.3" text-anchor="end" font-size="14" fill="var(--tinta)">rasipanje stava</text></svg><p>Prosjek stava već pri snazi 0,1 raste na oko 0,68, a zatim se gotovo ne mijenja. Rasipanje stava mijenja se nemonotono. Najmanje je pri snazi 0,1, a pri 0,6 vraća se na početnu vrijednost. Zato osjetljivost provjeravamo za više mjera.</p></div></div></details></div></section>
+<section class="slajd" id="s11" data-naslov="Rezultati u dokumentaciji"><div class="okvir"><div class="glava"><span class="oznaka">15:25–15:30</span><h2>Rezultati u dokumentaciji</h2></div><p>Rezultate u dokumentaciji projekta prikažite u tri dijela.</p><table><thead><tr><th>Dio</th><th>Sadržaj</th></tr></thead><tbody><tr><td>Scenariji</td><td>tabela parametara s promjenjivim i stalnim postavkama, brojem ponavljanja i trajanjem</td></tr><tr><td>Rezultati</td><td>tabela po scenariju (sredina, SD, CV, medijan, raspon), tabela uparenih razlika i grafikon osjetljivosti, uz broj i naslov svake tabele</td></tr><tr><td>Diskusija</td><td>tumačenje odvojeno od rezultata, s pozivanjem na tabele („Prema Tabeli 1 …“)</td></tr></tbody></table><p class="akcent">Primjer rečenice: „Prema Tabeli 2, pri snazi 0,3 broj posudbi veći je u svih 100 parova, u prosjeku za 44.“</p><p class="izvori">Broj ponavljanja za projekat odredite prema uputi profesorice za vaš tim. Na vježbama koristimo 100 ponavljanja.</p></div></section>
+<section class="slajd" id="s12" data-naslov="Samostalni zadatak: tržište rada"><div class="okvir"><div class="glava"><span class="oznaka">15:30–15:55</span><h2>Samostalni zadatak: tržište rada</h2></div><p>Zadatak uradite samostalno na modelu tržišta rada s vježbi 10. <a href="../modeli/v11-trziste-rada.nlogox">v11-trziste-rada.nlogox</a></p><div class="prevod"><div><ol><li>Postavite eksperiment s vrijednostima parametra <code>sjeme</code> od 1 do 100 i dva scenarija. Za <code>stanje-firme-max</code> koristite 0,8 i 1,0, uz vrijednost 0 za <code>stanje-firme-min</code>. Ostale slidere ostavite na postojećim vrijednostima.</li><li>Polje Time limit ostavite prazno jer se model sam zaustavlja nakon 120 mjeseci ili kada se firma ugasi.</li><li>U Excelu za svaki scenarij izračunajte udio ugašenih firmi, medijan mjeseca gašenja (samo za ugašene firme) te sredinu i SD broja stanovnika na kraju.</li><li>Uporedite scenarije uparivanjem pokretanja s istim sjemenom.</li></ol><p class="izvori">Koristite model tržišta rada s ove stranice. Ako koristite vlastitu datoteku s vježbi 10, izostavite mjeru <code>zaposljavanja-ukupno</code> iz poređenja jer ona možda broji samo doseljene radnike.</p><p class="predvidi"><b>Pitanje za chat</b><br>Pri kojoj se vrijednosti parametra <code>stanje-firme-max</code> firma gasi ranije, 0,8 ili 1,0?</p></div><div><div class="kod"><div class="jezik">BehaviorSpace · postavke</div><pre><code>;; Tools → BehaviorSpace → New, model v11-trziste-rada.nlogox
+;; Polje „Vary variables as follows“:
+[&quot;sjeme&quot; [1 1 100]]
+[&quot;stanje-firme-max&quot; 0.8 1]
+[&quot;stanje-firme-min&quot; 0]
+[&quot;pocetni-broj-stanovnika&quot; 17]
+[&quot;maksimalni-broj-stanovnika&quot; 18]
+[&quot;pocetni-broj-pozicija&quot; 20]
+[&quot;minimalno-zaposlenih&quot; 5]
+[&quot;mjeseci-do-gasenja&quot; 3]
+
+;; Repetitions: 1 · Setup: setup · Go: go · Time limit: prazno
+;; Measure runs at every step: isključeno (mjeri se samo na kraju)
+;; Mjere (svaka u svom redu):
+ticks
+[aktivna?] of firma
+count stanovnici
+count stanovnici with [zaposlen?]
+otpustanja-ukupno
+doseljavanja-ukupno
+odseljavanja-ukupno</code></pre></div></div></div><details class="akcent"><summary><b>Za provjeru poslije rada: izmjereno (100 ponavljanja po scenariju)</b></summary><table><thead><tr><th>stanje-firme-max</th><th>Ugašene firme</th><th>Mjesec gašenja: medijan [min–max] (samo ugašene)</th><th>Stanovnika na kraju: sredina (SD)</th></tr></thead><tbody><tr><td>0,8</td><td>100 / 100</td><td>18 [3–76]</td><td>10,3 (4,3)</td></tr><tr><td>1</td><td>60 / 100</td><td>32,5 [3–118]</td><td>14,4 (4,8)</td></tr></tbody></table></details><p class="izvori">Na kraju časa dvoje ili troje studenata predstavi rezultat u jednoj rečenici uz tabelu.</p></div></section>
+<section class="slajd" id="s13" data-naslov="Za vaš projekat"><div class="okvir"><div class="glava"><span class="oznaka">15:55–16:00</span><h2>Za vaš projekat</h2></div><p class="teza">Isti postupak primijenite na svoj projekat. Odredite scenarije i kontrolu, provedite ponavljanja pomoću parametra <code>sjeme</code>, sastavite tabelu po scenariju, uporedite uparene rezultate te pripremite grafikon i diskusiju.</p><div class="tekst"><p><a href="../modeli/v11-blokovi-za-lijepljenje.html">Kod za copy-paste</a> · <a href="../index.html">Povratak na V11</a></p></div></div></section></main>
+<nav class="navigacija" aria-label="Navigacija slajdova"><div class="napredak" id="napredak"></div><div class="okvir"><button id="nazad" type="button" aria-label="Prethodni slajd">←</button><span class="broj" id="broj" aria-live="polite"></span><span id="naslov-slajda" class="naslov-slajda"></span><button id="naprijed" type="button" aria-label="Sljedeći slajd">→</button></div></nav>
+<script>// Zajednički dio lekcija (isti kao u mini-prezentacijama blokova s vježbi 3): jedan slajd na ekranu ili svi jedan
+// ispod drugog (način „Čitanje“), strelice i prevlačenje, adresa #sN, zapamćen način prikaza.
+// Upotreba: Prezentacija("lekcija1", crtajVidljivo), gdje crtajVidljivo iscrta grafike na vidljivim slajdovima.
+window.Prezentacija = function (kljuc, crtajVidljivo) {
+  const $ = s => document.querySelector(s);
+  const main = $("#slajdovi"), slajdovi = [...document.querySelectorAll(".slajd")];
+  let tren = 0;
+  function prikazi(i, izHasha) {
+    tren = Math.max(0, Math.min(slajdovi.length - 1, i));
+    slajdovi.forEach((s, k) => s.classList.toggle("aktivan", k === tren));
+    $("#broj").textContent = `${tren + 1} / ${slajdovi.length}`;
+    $("#naslov-slajda").textContent = slajdovi[tren].dataset.naslov;
+    $("#napredak").style.width = `${((tren + 1) / slajdovi.length) * 100}%`;
+    $("#nazad").disabled = tren === 0; $("#naprijed").disabled = tren === slajdovi.length - 1;
+    if (!izHasha) { try { history.replaceState(null, "", "#" + slajdovi[tren].id); } catch (e) {} }
+    if (main.classList.contains("prezentacija")) window.scrollTo(0, 0);
+    crtajVidljivo();
+  }
+  $("#nazad").addEventListener("click", () => prikazi(tren - 1));
+  $("#naprijed").addEventListener("click", () => prikazi(tren + 1));
+  document.addEventListener("keydown", e => {
+    if (!main.classList.contains("prezentacija") || e.target.closest("input, textarea, select")) return;
+    if (["ArrowRight", "PageDown"].includes(e.key) || (e.key === " " && !e.target.closest("button"))) { e.preventDefault(); prikazi(tren + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); prikazi(tren - 1); }
+    if (e.key === "Home") prikazi(0);
+    if (e.key === "End") prikazi(slajdovi.length - 1);
+  });
+  let dodirX = null;
+  main.addEventListener("touchstart", e => { dodirX = e.touches[0].clientX; }, { passive: true });
+  main.addEventListener("touchend", e => {
+    if (dodirX === null || !main.classList.contains("prezentacija")) return;
+    const dx = e.changedTouches[0].clientX - dodirX; dodirX = null;
+    if (e.target.closest("input, select, canvas, .interaktivno")) return;
+    if (Math.abs(dx) > 70) prikazi(tren + (dx < 0 ? 1 : -1));
+  });
+  function nacin(citanje) {
+    main.classList.toggle("citanje", citanje); main.classList.toggle("prezentacija", !citanje);
+    $("#nacin-citanje").setAttribute("aria-pressed", citanje); $("#nacin-prezentacija").setAttribute("aria-pressed", !citanje);
+    try { localStorage.setItem(kljuc + "-nacin", citanje ? "citanje" : "prezentacija"); } catch (e) {}
+    if (citanje) requestAnimationFrame(() => slajdovi[tren].scrollIntoView());
+    crtajVidljivo();
+  }
+  $("#nacin-citanje").addEventListener("click", () => nacin(true));
+  $("#nacin-prezentacija").addEventListener("click", () => nacin(false));
+  addEventListener("resize", () => crtajVidljivo());
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => crtajVidljivo());
+
+  let pocetni = 0;
+  const h = location.hash.replace("#", ""), k = slajdovi.findIndex(s => s.id === h); if (k >= 0) pocetni = k;
+  let sacuvano = null; try { sacuvano = localStorage.getItem(kljuc + "-nacin"); } catch (e) {}
+  if (sacuvano === "citanje") nacin(true);
+  prikazi(pocetni, true);
+  if (main.classList.contains("prezentacija")) setTimeout(() => window.scrollTo(0, 0), 0);
+  addEventListener("hashchange", () => {
+    const i = slajdovi.findIndex(s => s.id === location.hash.replace("#", ""));
+    if (i >= 0 && i !== tren) { prikazi(i, true); if (main.classList.contains("citanje")) slajdovi[i].scrollIntoView(); }
+  });
+  return { prikazi };
+};
+
+// Zajedničke pomoćne funkcije za grafike (SVG) i brojeve.
+window.Pomoc = (() => {
+  const SVG = "http://www.w3.org/2000/svg";
+  const el = (ime, atr = {}, tekst) => { const e = document.createElementNS(SVG, ime); for (const [k, v] of Object.entries(atr)) e.setAttribute(k, v); if (tekst !== undefined) e.textContent = tekst; return e; };
+  const zarez = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−");
+  const pct = x => `${Math.round(x * 100)}%`;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  // mulberry32: ponovljivi slučajni brojevi za ilustracije u web pregledniku
+  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  return { el, zarez, pct, css, rng };
+})();
+</script>
+<script>Prezentacija('v11-analiza-rezultata',()=>{});</script>
+</body>
+</html>
