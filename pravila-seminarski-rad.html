@@ -100,7 +100,9 @@ ul,ol{padding-left:1.3rem}li{margin:.25rem 0}code{font-family:Consolas,monospace
     <li>promjena jednog parametra, ostali fiksirani uz opis postupka</li>
     <li><b>kontrola</b> – scenarij bez vlastitog mehanizma</li>
     <li><b>ponavljanja</b> – najmanje 100 po scenariju (za pojedine modele i više), u alatu BehaviorSpace</li>
-    <li><b>sjeme</b> – preporučeno, nije obavezno; unutar scenarija svako ponavljanje ima drugo sjeme (npr. 1–100), a isti niz u svim scenarijima služi za uparivanje rezultata</li>
+    <li><b>sjeme</b> (random-seed) – preporuka: izostaviti; rezultat scenarija su sredina i SD iz 100 pokretanja, pa ponavljanje pojedinačnog pokretanja nije potrebno</li>
+    <li>isto sjeme u svim pokretanjima je pogrešno – daje 100 istih rezultata i SD = 0</li>
+    <li>urađeni eksperimenti s različitim sjemenom za svako pokretanje važe; uparivanje po sjemenu s vježbi 11 nije obavezno</li>
     <li>po scenariju – <b>sredina i standardna devijacija (SD)</b>; koeficijent varijacije (CV = SD / sredina) preporučen je za poređenje scenarija</li>
     <li>SD se uvijek navodi uz sredinu</li>
     <li>CV se ne može izračunati kad je sredina nula, a nepouzdan je kad je sredina blizu nule – tada navesti samo sredinu i SD</li>
